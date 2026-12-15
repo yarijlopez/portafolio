@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff9e9" />
+    <meta name="robots" content="noindex" />
+    <title>Pizzería · Carta italiana de demostración</title>
+    <meta
+      name="description"
+      content="Carta de demostración con pizzas de masa madre, pasta y postres. Configura un pedido de prueba para recoger."
+    />
+    <link rel="icon" href="./tomate.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./carta.css" />
+    <script src="./carta.js" defer></script>
+    <script src="./recorrido.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#carta">Saltar a la carta</a>
+    <div class="notice">
+      <a id="return" href="/es/#plantillas">← Volver al portafolio</a
+      ><span>Menú de demostración · Sin pedidos reales</span>
+    </div>
+    <header class="mast">
+      <a class="name" href="#inicio"
+        ><img src="./tomate.svg" width="44" height="44" alt="" />Pizzería</a
+      >
+      <nav aria-label="Principal">
+        <a href="#carta">La carta</a>
+        <a href="#preparacion">Preparación</a>
+        <a href="#horno" class="oven-link">Nuestro horno</a>
+        <a href="#recogida">Cómo pedir</a>
+      </nav>
+      <button class="order" id="basket" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m4 8-1 13h18L20 8ZM8 10V6a4 4 0 0 1 8 0v4" />
+        </svg>
+        Mi pedido <span id="count">0</span>
+      </button>
+    </header>
+    <main>
+      <section class="intro" id="inicio">
+        <div class="intro-copy">
+          <p class="overline"><span></span> Cocina italiana</p>
+          <h1>Del horno <br /><em>a tu mesa.</em></h1>
+          <p class="subtitle">
+            Pizzas de masa madre, pasta fresca y postres caseros. Elige tus favoritos para recoger.
+          </p>
+          <a class="primary" href="#carta"
+            >Ver la carta
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v17m-7-7 7 7 7-7" /></svg
+          ></a>
+        </div>
+        <div class="feature" role="group" aria-label="Especialidades de la casa">
+          <img
+            id="cover"
+            src="fotos/margarita.webp"
+            width="1400"
+            height="1000"
+            alt="Pizza Margarita con albahaca fresca"
+            fetchpriority="high"
+          />
+          <div class="veil"></div>
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="0 0 144 144">
+              <defs>
+                <path id="circle" d="M 72,72 m-53,0 a53,53 0 1,1 106,0 a53,53 0 1,1 -106,0" />
+              </defs>
+              <circle cx="72" cy="72" r="69" fill="none" stroke="currentColor" stroke-width="1.2" />
+              <circle cx="72" cy="72" r="44" fill="none" stroke="currentColor" />
+              <text>
+                <textPath href="#circle" textLength="330">
+                  MASA MADRE ✳ FERMENTACIÓN LENTA ✳
+                </textPath>
+              </text>
+            </svg>
+            <span>48 h</span>
+          </div>
+          <div class="feature-foot">
+            <button id="special" aria-haspopup="dialog">
+              <span id="number">01 / 03</span><span id="label" aria-live="polite">Margarita</span>
+              <span class="diagonal">↗</span>
+            </button>
+            <div class="controls">
+              <button aria-label="Plato anterior" id="prev">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 12H3l7-7m-7 7 7 7" />
+                </svg>
+              </button>
+              <button aria-label="Plato siguiente" id="next">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12h18l-7-7m7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="cloth" aria-hidden="true"></div>
+      <section
+        id="preparacion"
+        data-sequence="./secuencia/"
+        data-frames="60"
+        data-still="2"
+        data-part="2"
+        aria-labelledby="prep-title"
+      >
+        <div class="making" data-panel>
+          <div class="prep-title">
+            <p class="overline"><span></span> Paso a paso</p>
+            <h2 id="prep-title">La <em>Margarita</em></h2>
+          </div>
+          <figure data-visual>
+            <img
+              width="900"
+              height="900"
+              alt="Pizza Margarita con tomate, mozzarella y albahaca sobre masa de orilla tostada."
+              loading="lazy"
+              src="./secuencia/059.webp"
+            />
+            <canvas width="900" height="900" aria-hidden="true" hidden></canvas>
+          </figure>
+          <div class="ingredients-guide">
+            <p class="guide"><span>Desliza o </span>elige un ingrediente.</p>
+            <div class="stages" role="group" aria-label="Capas de la pizza">
+              <button type="button" data-point="0" aria-pressed="false">
+                <span>01</span><strong>Tomate</strong
+                ><span>En salsa y en rodajas sobre la masa.</span>
+              </button>
+              <button type="button" data-point="0.32" aria-pressed="false">
+                <span>02</span><strong>Mozzarella</strong
+                ><span>En trozos de distintos tamaños.</span>
+              </button>
+              <button type="button" data-point="0.61" aria-pressed="true">
+                <span>03</span><strong>Albahaca</strong
+                ><span>Hojas frescas al salir del horno.</span>
+              </button>
+            </div>
+            <div class="tray">
+              <a href="#carta">Ver la carta ↓</a>
+              <button id="customize" class="primary" type="button" aria-haspopup="dialog">
+                Pedir Margarita
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="menu wrap" id="carta">
+        <div class="menu-head">
+          <h2>La <em>carta</em></h2>
+          <div class="filters" role="group" aria-label="Filtrar platillos">
+            <button aria-pressed="true">Todo</button><button aria-pressed="false">Pizzas</button>
+            <button aria-pressed="false">Pastas</button
+            ><button aria-pressed="false">Postres</button>
+          </div>
+        </div>
+        <div id="dishes"></div>
+        <noscript>Activa JavaScript para elegir los platos de tu pedido de demostración.</noscript>
+        <p class="currency">Precios de ejemplo en pesos mexicanos.</p>
+      </section>
+      <section class="story" id="horno">
+        <img
+          loading="lazy"
+          src="fotos/horno.webp"
+          width="1080"
+          height="720"
+          alt="Pizza recién horneada frente al fuego de leña"
+        />
+        <div>
+          <p class="overline"><span></span> Nuestro horno</p>
+          <h2>Dos días de reposo. <br /><em>Un minuto al fuego.</em></h2>
+          <p>
+            Dejamos que la masa fermente durante 48 horas. La estiramos a mano y la acercamos al
+            fuego de leña para que el borde quede tostado y el centro, suave.
+          </p>
+        </div>
+      </section>
+      <section id="recogida" class="wrap pickup">
+        <h2>Cómo <em>pedir</em></h2>
+        <div>
+          <details open>
+            <summary>¿Cómo preparo mi pedido?</summary>
+            <p>
+              Elige un plato, ajusta el tamaño o los extras y añádelo a tu pedido. Puedes cambiar
+              las cantidades antes de terminar.
+            </p>
+          </details>
+          <details>
+            <summary>¿Puedo elegir a qué hora recogerlo?</summary>
+            <p>Al revisar tu pedido puedes simular una recogida en 20, 40 o 60 minutos.</p>
+          </details>
+          <details>
+            <summary>¿Se realiza algún cobro?</summary>
+            <p>
+              Esta carta es una demostración. Tu selección se guarda en este navegador. No se envían
+              pedidos ni se procesa ningún pago.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="name" href="#inicio"
+        ><img src="./tomate.svg" width="40" height="40" alt="" />Pizzería</a
+      ><a href="#carta">Volver a la carta ↑</a>
+    </footer>
+    <dialog id="dish" aria-labelledby="dish-title">
+      <button class="close" aria-label="Cerrar detalle" autofocus>×</button>
+      <img id="dish-image" src="./fotos/margarita.webp" alt="" />
+      <form id="configure">
+        <h2 id="dish-title"></h2>
+        <p id="info"></p>
+        <fieldset id="sizes">
+          <legend>Tamaño</legend>
+          <label><input type="radio" name="size" value="0" checked /> Individual · 25 cm</label>
+          <label
+            ><input type="radio" name="size" value="60" /> Grande · 33 cm <span>+$60</span></label
+          >
+        </fieldset>
+        <label id="extra"
+          ><input type="checkbox" name="extra" /><span id="extra-name"></span
+          ><span>+$25</span></label
+        >
+        <div class="add-row">
+          <div class="step">
+            <button type="button" id="minus" aria-label="Quitar una unidad">−</button
+            ><output id="quantity">1</output
+            ><button type="button" id="plus" aria-label="Añadir una unidad">+</button>
+          </div>
+          <button class="primary" id="add">Agregar · $180</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="drawer" aria-labelledby="cart-title">
+      <div class="cart-header">
+        <h2 id="cart-title">Mi pedido</h2>
+        <button class="close" aria-label="Cerrar pedido" autofocus>×</button>
+      </div>
+      <div id="items"></div>
+      <form id="finish">
+        <label for="time">Recoger en</label>
+        <select id="time">
+          <option>20 minutos</option>
+          <option>40 minutos</option>
+          <option>60 minutos</option>
+        </select>
+        <p class="total">Total <output id="total"></output></p>
+        <button class="primary">Simular pedido</button>
+        <small>Sin cobros ni envíos reales.</small>
+      </form>
+      <button id="more">Seguir eligiendo</button>
+    </dialog>
+    <div class="toast" role="status"></div>
+  </body>
+</html>

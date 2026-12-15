@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex" />
+    <title>Punto · Sistema de ventas</title>
+    <meta
+      name="description"
+      content="Prueba un punto de venta en pesos mexicanos. Agrega productos, simula un cobro y revisa el ticket y el inventario."
+    />
+    <link rel="icon" href="./punto.svg" />
+    <link rel="stylesheet" href="./punto.css" />
+    <script src="./punto.js" defer></script>
+    <script src="./recorrido.js" defer></script>
+  </head>
+  <body>
+    <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V14" />
+      </symbol>
+      <symbol id="shop" viewBox="0 0 24 24">
+        <path d="m3 10 2-7h14l2 7M2 10h20M4 10v11h16V10M9 21v-7h6v7M9 3l-1 7m7-7 1 7" />
+      </symbol>
+      <symbol id="slip" viewBox="0 0 24 24">
+        <path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zm4 5h6m-6 4h4" />
+      </symbol>
+      <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="less" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="find" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="bin" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 5v5m4-5v5" />
+      </symbol>
+      <symbol id="card" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="3" />
+        <path d="M2 10h20M6 15h3" />
+      </symbol>
+      <symbol id="cash-icon" viewBox="0 0 24 24">
+        <path d="M2 5h20v12H2zm3 15h14" />
+        <circle cx="12" cy="11" r="3" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="printer" viewBox="0 0 24 24">
+        <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zm11-3h1" />
+      </symbol>
+      <symbol id="undo" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a9 9 0 1 1 1 9" /></symbol>
+    </svg>
+    <a class="skip" href="#app">Saltar a la caja</a>
+    <div id="demo">
+      <a id="back" href="/es/#plantillas"
+        ><svg class="left" aria-hidden="true"><use href="#arrow" /></svg>Volver al portafolio</a
+      ><span>Demo local · Sin cobros reales</span>
+    </div>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#app"
+          ><img src="./punto.svg" alt="" width="39" height="39" />Punto</a
+        >
+        <nav aria-label="Punto de venta">
+          <button type="button" data-view="caja" aria-current="page">
+            <svg aria-hidden="true"><use href="#shop" /></svg>Caja
+          </button>
+          <button type="button" data-view="ventas">
+            <svg aria-hidden="true"><use href="#slip" /></svg>Ventas
+          </button>
+          <button type="button" data-view="inventario">
+            <svg aria-hidden="true"><use href="#box" /></svg>Inventario
+          </button>
+        </nav>
+        <a class="tour" href="#recorrido"
+          >Cómo funciona<svg class="down" aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+      </div>
+    </header>
+    <noscript>Activa JavaScript para probar la caja y el inventario.</noscript>
+    <main id="app" tabindex="-1">
+      <div class="wrap desk">
+        <div id="storage-note" hidden>
+          Tu navegador bloqueó el guardado. Los cambios solo durarán mientras esta página esté
+          abierta.
+        </div>
+        <div id="register">
+          <section class="catalog" aria-labelledby="catalog-title">
+            <div class="toolbar">
+              <h1 id="catalog-title">Productos</h1>
+              <label class="search"
+                ><svg aria-hidden="true"><use href="#find" /></svg
+                ><input
+                  type="search"
+                  id="search"
+                  maxlength="80"
+                  aria-label="Buscar productos"
+                  placeholder="Buscar por nombre o código"
+                  autocomplete="off"
+              /></label>
+            </div>
+            <div
+              id="categories"
+              class="options"
+              role="group"
+              aria-label="Filtrar por categoría"
+            ></div>
+            <div id="grid"></div>
+            <div id="no-result" class="empty" hidden>
+              <h2>Sin coincidencias</h2>
+              <p>Prueba con otro nombre o código.</p>
+              <button id="clear-search" class="link">Ver todos</button>
+            </div>
+          </section>
+          <div id="dock">
+            <aside id="ticket" aria-label="Venta actual">
+              <div class="receipt-title">
+                <h2>Venta actual</h2>
+                <span id="number"></span>
+                <button
+                  id="clear"
+                  class="icon"
+                  aria-label="Vaciar venta"
+                  title="Vaciar venta"
+                  disabled
+                >
+                  <svg aria-hidden="true"><use href="#bin" /></svg>
+                </button>
+                <button class="icon mobile" data-close aria-label="Cerrar venta">
+                  <svg aria-hidden="true"><use href="#close" /></svg>
+                </button>
+              </div>
+              <div id="lines"></div>
+              <div class="empty" id="empty-cart">
+                <svg class="blank" viewBox="0 0 116 94" fill="none" aria-hidden="true">
+                  <circle cx="58" cy="47" r="43" fill="#eff3ff" />
+                  <g
+                    transform="rotate(-10 58 47)"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M35 19h47v58l-6-4-6 4-6-4-6 4-6-4-6 4-5-4-6 4Z"
+                      stroke="#4764ca"
+                      fill="white"
+                    />
+                    <path
+                      d="M44 32h28M44 41h18M44 50h9M68 50h4"
+                      stroke="#97adef"
+                      stroke-width="3"
+                    />
+                  </g>
+                  <circle cx="81" cy="63" r="14" fill="#294fdd" />
+                  <path
+                    d="M81 57v12M75 63h12"
+                    stroke="white"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <h3>Agrega tu primer producto</h3>
+                <p>Selecciona un artículo del catálogo para empezar la venta.</p>
+              </div>
+              <div class="summary">
+                <div><span id="units">Subtotal</span><span id="subtotal">$0</span></div>
+                <div>
+                  <label for="discount">Descuento</label>
+                  <select id="discount" disabled>
+                    <option value="0">Sin descuento</option>
+                    <option>5%</option>
+                    <option>10%</option>
+                    <option>15%</option>
+                    <option>20%</option>
+                  </select>
+                </div>
+                <div id="deduction" hidden></div>
+                <div class="total">
+                  <strong>Total <small>MXN</small></strong
+                  ><strong id="amount">$0</strong>
+                </div>
+                <button id="checkout" class="primary" disabled>
+                  Cobrar<svg aria-hidden="true"><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </aside>
+          </div>
+          <button class="primary mobile" id="show-ticket" disabled>
+            <svg aria-hidden="true"><use href="#slip" /></svg><span>Ver venta</span><b>$0</b>
+          </button>
+        </div>
+        <section id="history" hidden aria-labelledby="history-title">
+          <div class="toolbar">
+            <h1 id="history-title">Ventas</h1>
+            <button class="primary" data-register>
+              <svg aria-hidden="true"><use href="#add" /></svg>Nueva venta
+            </button>
+          </div>
+          <div id="overview"></div>
+          <div id="sales"></div>
+        </section>
+        <section id="inventory" hidden aria-labelledby="stock-title">
+          <div class="toolbar">
+            <h1 id="stock-title">Inventario</h1>
+            <button class="link" id="reset">
+              <svg aria-hidden="true"><use href="#undo" /></svg>Reiniciar demo
+            </button>
+          </div>
+          <p>Selecciona un producto para ajustar las existencias.</p>
+          <div id="stock"></div>
+        </section>
+      </div>
+      <section
+        id="recorrido"
+        data-sequence="./secuencia/"
+        data-frames="60"
+        data-still="2"
+        data-part="2"
+        aria-labelledby="tour-title"
+      >
+        <div class="lesson wrap" data-panel>
+          <h2 id="tour-title">De la caja al ticket</h2>
+          <figure data-visual>
+            <img
+              src="./secuencia/059.webp"
+              width="720"
+              height="720"
+              alt="Impresora de caja con un ticket de ejemplo."
+              loading="lazy"
+            /><canvas width="720" height="720" hidden aria-hidden="true"></canvas>
+          </figure>
+          <div class="explain">
+            <p>Desliza o elige un paso para ver cómo funciona.</p>
+            <div class="steps" role="group" aria-label="Pasos de una venta">
+              <button data-point="0" aria-pressed="false">
+                <span>1</span><strong>Elige los productos</strong>Agrega artículos y ajusta las
+                cantidades.
+              </button>
+              <button data-point="0.34" aria-pressed="false">
+                <span>2</span><strong>Simula el cobro</strong>Elige tarjeta o calcula el cambio en
+                efectivo.
+              </button>
+              <button data-point="0.69" aria-pressed="true">
+                <span>3</span><strong>Revisa el ticket</strong>Consulta la venta y las existencias
+                actualizadas.
+              </button>
+            </div>
+            <button data-register class="primary">
+              Probar la caja <svg aria-hidden="true"><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="drawer" aria-label="Venta actual"></dialog>
+    <dialog id="payment" aria-labelledby="pay-title">
+      <form id="charge">
+        <div class="modal-head">
+          <h2 id="pay-title">Simular cobro</h2>
+          <button type="button" data-close class="icon" aria-label="Cerrar cobro">
+            <svg aria-hidden="true"><use href="#close" /></svg>
+          </button>
+        </div>
+        <p class="due">Total en MXN <strong id="due"></strong></p>
+        <div class="methods">
+          <label
+            ><input type="radio" checked name="method" value="Efectivo" /><svg aria-hidden="true">
+              <use href="#cash-icon" /></svg
+            >Efectivo</label
+          >
+          <label
+            ><input type="radio" name="method" value="Tarjeta" /><svg aria-hidden="true">
+              <use href="#card" /></svg
+            >Tarjeta</label
+          >
+        </div>
+        <div id="tender">
+          <label for="cash">Efectivo recibido</label>
+          <input
+            id="cash"
+            type="number"
+            min="0"
+            max="99999999"
+            step="0.01"
+            placeholder="0.00"
+            required
+            inputmode="decimal"
+          />
+          <div id="quick" class="options"></div>
+          <div class="difference" aria-live="polite">
+            <span id="balance">Cambio</span><strong id="change"></strong>
+          </div>
+        </div>
+        <p id="card-note" hidden>Es un cobro de prueba. No necesitas ingresar datos bancarios.</p>
+        <button type="submit" id="pay" class="primary" disabled>Confirmar venta</button>
+      </form>
+    </dialog>
+    <dialog id="receipt" aria-labelledby="receipt-title">
+      <div class="modal-head">
+        <h2 id="receipt-title">Venta registrada</h2>
+        <button data-close class="icon" aria-label="Cerrar ticket">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="paper"></div>
+      <div class="actions">
+        <button id="print" class="secondary">
+          <svg aria-hidden="true"><use href="#printer" /></svg>Imprimir</button
+        ><button id="new-sale" class="primary">Nueva venta</button>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <form id="confirm-form">
+        <h2 id="question"></h2>
+        <p id="details"></p>
+        <div id="adjust">
+          <label for="quantity">Unidades en existencia</label
+          ><input type="number" id="quantity" min="0" max="999" required />
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button" data-close>Cancelar</button
+          ><button class="primary" type="submit" id="accept">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+    <div role="status" id="status" class="sr"></div>
+  </body>
+</html>
